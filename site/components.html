@@ -2,6 +2,8 @@
 <html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p8JcZyAp51kZ0GmzLceYK7FaEW6hG9oAf4NDQrrEge0=' 'sha256-hj9YLHtXa6XlhEuI0Piw3nIiX7fW9qt8Edtric8vsHM='; style-src 'self'; img-src 'self' https://brewberrypi.goatcounter.com; font-src 'self'; connect-src 'self' https://brewberrypi.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Components – BrewberryPi</title>
   <meta name="description" content="The BrewberryPi components: a Raspberry Pi, a relay board and a temperature probe at your electric mash kettle, and how they connect.">
@@ -26,7 +28,7 @@
   <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
   <script type="module" src="main.js"></script>
   <script data-goatcounter="https://brewberrypi.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
+          async src="vendor/goatcounter/count.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

@@ -23,6 +23,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      # Inline scripts run only by their hash in each page's CSP meta tag; a stale hash breaks the page.
+      - name: Check Content Security Policy
+        run: python3 tools/check_csp.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
