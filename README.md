@@ -16,7 +16,7 @@ BrewberryPi is a Raspberry Pi controller for a home-brewing mash kettle. The pro
 |---|---|
 | `site/` | The published site: plain HTML, CSS and JavaScript, no build step (see below) |
 | `brand/` | Logo, favicons, social preview and the brand guide (`brand/README.md`); `brand/tools/build_brand.py` regenerates them |
-| `tools/` | Scripts that refresh the site's assets from the other repositories |
+| `tools/` | Scripts that refresh the site's assets from the other repositories; `tools/check_csp.py` checks each page's Content Security Policy |
 | `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on every push to `main` |
 
 ### The site
@@ -41,6 +41,7 @@ tokens) it may be text too.
 | `site/img/case-still.webp`, `site/img/case-exploded.webp` | Stills of the 3D case for the main page (assembled, exploded) | `tools/render_case.mjs` |
 | `site/models/case-*.stl`, `site/img/case-assembly.png` | Case parts and the fallback render | `tools/sync_assets.sh` from `brewberrypi-case/04-stl` |
 | `site/vendor/three/` | three.js 0.170.0 (`three.module.min.js`, `STLLoader.js`, `OrbitControls.js`, MIT licence) | npm package `three@0.170.0` |
+| `site/vendor/goatcounter/count.js` | GoatCounter's counting script, v2.7.0 (ISC licence) | `public/count.js` of `arp242/goatcounter` at tag `v2.7.0` |
 | logos, favicons, `site/fonts/` | Brand files and Zilla Slab subsets | `brand/tools/build_brand.py` |
 
 ### Refreshing the assets
@@ -69,10 +70,25 @@ Then open http://localhost:8000/.
 
 Repository settings: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 A push (or merge) to `main` runs *Deploy to GitHub Pages*; the workflow can also be started by hand
-from the Actions tab.
+from the Actions tab. It runs `tools/check_csp.py` first and stops if a page's Content Security Policy is out of date.
+
+## Security headers
+
+GitHub Pages can't send our own HTTP headers, so each page carries what HTML can carry, in `<head>` right after `<meta charset>`:
+
+- `<meta http-equiv="Content-Security-Policy">`: scripts, styles, fonts and images only from the site itself, plus GoatCounter's
+  counting endpoint. Inline scripts run only by their sha256 hash in `script-src`. **After editing an inline `<script>`,
+  run `tools/check_csp.py --fix`**, otherwise the browser refuses to run it. The policy itself is defined once, in that script.
+- `<meta name="referrer" content="strict-origin-when-cross-origin">`.
+- No script from another origin: third-party scripts are copied to `site/vendor/` (the check fails on any other).
+
+Strict-Transport-Security, X-Frame-Options (`frame-ancestors`) and X-Content-Type-Options only work as real HTTP headers.
+They need a CDN in front of GitHub Pages (for example Cloudflare with a response-header rule). Without one, the
+[MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=brewberrypi.org) score stays at about 55.
 
 ## Visitor statistics
 
 Page views are counted by [GoatCounter](https://www.goatcounter.com/) (no cookies, no consent banner needed);
-the dashboard is at https://brewberrypi.goatcounter.com. Each page loads its script at the end of `<head>`,
-so a new page needs the same two lines. Visits from `localhost` are not counted.
+the dashboard is at https://brewberrypi.goatcounter.com. Each page loads the self-hosted copy
+`vendor/goatcounter/count.js` at the end of `<head>`, so a new page needs the same two lines, plus the two meta tags
+from *Security headers* (then run `tools/check_csp.py --fix`). Visits from `localhost` are not counted.
